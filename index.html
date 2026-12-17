@@ -1,135 +1,590 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hostel Management System</title>
+<title>Kadamb Residency · Student Hostel</title>
+<meta name="description" content="Kadamb Residency is a student hostel with dorm, single, twin and premium rooms, home-style mess, study hall, gym, Wi-Fi and 24x7 security.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;1,9..144,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-body{font-family:Arial;background:#f0f2f5;margin:0}
-.card{background:#fff;max-width:420px;margin:30px auto;padding:25px;border-radius:15px;box-shadow:0 4px 15px #ccc}
-h2{text-align:center;color:#1a2e4d}
-input,select{width:100%;padding:12px;margin:8px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
-button{width:100%;padding:12px;background:#1a2e4d;color:#fff;border:none;border-radius:8px;font-size:16px;margin-top:10px}
-button.green{background:#27ae60}
-.link{text-align:center;color:blue;cursor:pointer;margin-top:12px}
-.box{background:#eef3f8;padding:12px;border-radius:10px;margin:10px 0}
-small{color:#666}
+:root{
+  --ink:#1f2a22; --forest:#24402f; --forest-2:#2f5540; --clay:#c2643c; --sand:#e9dcc4;
+  --paper:#f5efe4; --card:#fffaf2; --line:#e2d8c6; --muted:#6b6a5e;
+  --radius:22px; --wrap:1220px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Manrope",sans-serif;color:var(--ink);background:var(--paper);line-height:1.6;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+a{color:inherit}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 28px}
+.serif{font-family:"Fraunces",serif}
+.eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:var(--clay);margin:0 0 14px}
+h1,h2,h3{font-family:"Fraunces",serif;font-weight:400;margin:0;line-height:1.05;color:var(--forest)}
+h2{font-size:clamp(34px,4.4vw,58px);letter-spacing:-.01em}
+h2 em{font-style:italic;color:var(--clay)}
+
+/* grain overlay */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:100;opacity:.06;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:10px;padding:13px 24px;border-radius:999px;font-weight:700;font-size:15px;text-decoration:none;border:1.5px solid transparent;transition:transform .2s,background .2s,color .2s,border-color .2s;cursor:pointer}
+.btn:active{transform:scale(.97)}
+.btn-solid{background:var(--forest);color:#fff}
+.btn-solid:hover{background:var(--clay)}
+.btn-line{border-color:var(--forest);color:var(--forest)}
+.btn-line:hover{background:var(--forest);color:#fff}
+.btn-clay{background:var(--clay);color:#fff}
+.btn-clay:hover{background:#a95431}
+.btn svg{width:16px;height:16px;transition:transform .2s}
+.btn:hover svg{transform:translateX(3px)}
+.btn:focus-visible,.nav-links a:focus-visible{outline:2px solid var(--clay);outline-offset:3px}
+
+/* nav */
+header{position:sticky;top:0;z-index:50;transition:background .3s,box-shadow .3s}
+header.scrolled{background:rgba(245,239,228,.88);backdrop-filter:blur(12px);box-shadow:0 1px 0 var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:78px;gap:20px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none}
+.brand-mark{width:42px;height:42px;border-radius:50% 50% 12px 50%;background:var(--forest);display:grid;place-items:center;color:var(--sand)}
+.brand-mark svg{width:22px;height:22px}
+.brand-name{font-family:"Fraunces",serif;font-size:22px;color:var(--forest);line-height:1}
+.brand-name small{display:block;font-family:"Manrope",sans-serif;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+.nav-links{display:flex;gap:30px;list-style:none;margin:0;padding:0}
+.nav-links a{text-decoration:none;font-weight:600;font-size:15px;color:var(--ink);position:relative}
+.nav-links a::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:1.5px;background:var(--clay);transform:scaleX(0);transform-origin:left;transition:transform .25s}
+.nav-links a:hover::after{transform:scaleX(1)}
+.nav-cta{display:flex;gap:10px}
+.nav-cta .btn{padding:10px 20px;font-size:14px}
+
+/* hero */
+.hero{padding:40px 0 90px;position:relative}
+.hero-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:56px;align-items:center}
+.hero h1{font-size:clamp(46px,6.6vw,94px);letter-spacing:-.02em;font-weight:300}
+.hero h1 em{font-style:italic;color:var(--clay);font-weight:400}
+.hero-lede{font-size:18px;color:var(--muted);max-width:480px;margin:26px 0 34px}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px}
+.stats{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:38px;margin-top:52px;padding-top:28px;border-top:1px solid var(--line)}
+.stat b{display:block;font-family:"Fraunces",serif;font-weight:400;font-size:38px;color:var(--forest);line-height:1}
+.stat span{font-size:13px;color:var(--muted)}
+.hero-art{position:relative;height:620px}
+.hero-main{position:absolute;right:0;top:0;width:84%;height:88%;border-radius:999px 999px var(--radius) var(--radius);overflow:hidden;box-shadow:0 40px 80px -40px rgba(31,42,34,.55)}
+.hero-main img{width:100%;height:100%;object-fit:cover;transform:scale(1.06);animation:settle 1.6s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes settle{to{transform:scale(1)}}
+.hero-small{position:absolute;left:0;bottom:0;width:44%;aspect-ratio:4/5;border-radius:var(--radius);overflow:hidden;border:8px solid var(--paper);box-shadow:0 30px 60px -30px rgba(31,42,34,.5)}
+.hero-small img{width:100%;height:100%;object-fit:cover}
+.hero-badge{position:absolute;right:-10px;bottom:70px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:flex;gap:14px;align-items:center;box-shadow:0 20px 40px -20px rgba(31,42,34,.4);max-width:250px}
+.hero-badge .dot{width:10px;height:10px;border-radius:50%;background:#3f9b62;box-shadow:0 0 0 0 rgba(63,155,98,.5);animation:pulse 2s infinite;flex:none}
+@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(63,155,98,0)}100%{box-shadow:0 0 0 0 rgba(63,155,98,0)}}
+.hero-badge b{display:block;font-size:14px}
+.hero-badge span{font-size:12.5px;color:var(--muted)}
+.ring{position:absolute;left:8%;top:6%;width:120px;height:120px;animation:spin 22s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* load-in */
+.load{opacity:0;transform:translateY(18px);animation:up .9s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes up{to{opacity:1;transform:none}}
+.d1{animation-delay:.08s}.d2{animation-delay:.18s}.d3{animation-delay:.28s}.d4{animation-delay:.4s}.d5{animation-delay:.55s}
+
+/* marquee */
+.marquee{background:var(--forest);color:var(--sand);overflow:hidden;padding:20px 0;transform:rotate(-1.2deg);margin:0 -20px}
+.marquee-track{display:flex;gap:46px;width:max-content;animation:scroll 38s linear infinite;font-family:"Fraunces",serif;font-size:26px;font-style:italic;white-space:nowrap}
+.marquee-track span{display:inline-flex;align-items:center;gap:46px}
+.marquee-track span::after{content:"";width:9px;height:9px;border-radius:50%;background:var(--clay)}
+@keyframes scroll{to{transform:translateX(-50%)}}
+
+/* sections */
+section{padding:120px 0}
+.sec-head{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:end;margin-bottom:60px}
+.sec-head > p{color:var(--muted);font-size:17px;max-width:460px;margin:0;justify-self:end}
+
+/* rooms */
+.rooms-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:26px}
+.room{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s}
+.room:hover{transform:translateY(-6px);box-shadow:0 30px 60px -35px rgba(31,42,34,.5)}
+.room:nth-child(1){grid-column:span 7}
+.room:nth-child(2){grid-column:span 5}
+.room:nth-child(3){grid-column:span 5}
+.room:nth-child(4){grid-column:span 7}
+.room-img{position:relative;height:320px;overflow:hidden}
+.room-img img{width:100%;height:100%;object-fit:cover;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.room:hover .room-img img{transform:scale(1.05)}
+.tag{position:absolute;left:16px;top:16px;background:rgba(255,250,242,.94);padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;color:var(--forest)}
+.tag.hot{background:var(--clay);color:#fff}
+.room-body{padding:26px 28px 28px;display:flex;flex-direction:column;flex:1}
+.room-top{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
+.room h3{font-size:30px}
+.price{font-family:"Fraunces",serif;font-size:26px;color:var(--clay);white-space:nowrap}
+.price small{font-family:"Manrope",sans-serif;font-size:13px;color:var(--muted)}
+.room-meta{color:var(--muted);font-size:14px;margin:6px 0 18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.chips li{font-size:13px;padding:6px 12px;border-radius:999px;background:#f1eadc;color:var(--ink)}
+
+/* facilities bento */
+.facilities{background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.bento{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:210px;gap:18px}
+.tile{border-radius:var(--radius);position:relative;overflow:hidden;padding:24px;display:flex;flex-direction:column;justify-content:flex-end}
+.tile.photo{color:#fff}
+.tile.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.tile.photo:hover img{transform:scale(1.06)}
+.tile.photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(22,32,25,.82))}
+.tile.photo > *:not(img){position:relative;z-index:1}
+.tile h3{font-size:24px;color:inherit}
+.tile p{margin:6px 0 0;font-size:14px;opacity:.88}
+.tile.icon{background:var(--paper);border:1px solid var(--line);justify-content:space-between}
+.tile.icon h3{color:var(--forest);font-size:22px}
+.tile.icon p{color:var(--muted);opacity:1}
+.tile.dark{background:var(--forest);color:var(--sand);border:none}
+.tile.dark h3{color:#fff}
+.tile.dark p{color:var(--sand)}
+.ico{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);color:var(--clay)}
+.tile.dark .ico{background:var(--forest-2);border-color:transparent;color:var(--sand)}
+.ico svg{width:22px;height:22px}
+.t-big{grid-column:span 2;grid-row:span 2}
+.t-wide{grid-column:span 2}
+.t-tall{grid-row:span 2}
+
+/* gallery */
+.gallery{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:150px;gap:14px}
+.gallery button{padding:0;border:none;border-radius:16px;overflow:hidden;cursor:zoom-in;position:relative;background:var(--sand)}
+.gallery img{width:100%;height:100%;object-fit:cover;transition:transform .6s,filter .4s;filter:saturate(.9)}
+.gallery button:hover img{transform:scale(1.05);filter:saturate(1.05)}
+.gallery button:focus-visible{outline:3px solid var(--clay);outline-offset:3px}
+.g1{grid-area:1/1/4/4}
+.g2{grid-area:1/4/3/7}
+.g4{grid-area:3/4/4/5}
+.g4b{grid-area:3/5/4/7}
+.g3{grid-area:4/1/6/3}
+.g5{grid-area:4/3/6/5}
+.g6{grid-area:4/5/5/7}
+.g7{grid-area:5/5/6/7}
+
+.lightbox{position:fixed;inset:0;z-index:90;background:rgba(22,32,25,.92);display:none;align-items:center;justify-content:center;padding:40px}
+.lightbox.open{display:flex;animation:fade .25s ease}
+@keyframes fade{from{opacity:0}}
+.lightbox img{max-height:84vh;max-width:min(1100px,100%);border-radius:14px;box-shadow:0 40px 80px rgba(0,0,0,.4)}
+.lightbox figcaption{color:var(--sand);text-align:center;margin-top:14px;font-family:"Fraunces",serif;font-style:italic;font-size:18px}
+.lb-close{position:absolute;top:22px;right:26px;width:46px;height:46px;border-radius:50%;border:1px solid rgba(233,220,196,.4);background:transparent;color:var(--sand);font-size:24px;cursor:pointer}
+.lb-close:hover{background:rgba(233,220,196,.12)}
+
+/* life / rules split */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:start}
+.timeline{list-style:none;margin:0;padding:0;border-left:1.5px dashed var(--line)}
+.timeline li{padding:0 0 30px 30px;position:relative}
+.timeline li::before{content:"";position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--paper);border:2px solid var(--clay)}
+.timeline b{font-family:"Fraunces",serif;font-weight:400;font-size:22px;color:var(--forest);display:block}
+.timeline span{color:var(--muted);font-size:15px}
+.quote{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:40px;position:relative}
+.quote p{font-family:"Fraunces",serif;font-size:26px;line-height:1.35;color:var(--forest);margin:0 0 24px}
+.rules{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.rules li{padding-left:28px;position:relative;color:var(--ink)}
+.rules li::before{content:"";position:absolute;left:0;top:9px;width:14px;height:2px;background:var(--clay)}
+.quote cite{font-style:normal;font-weight:700;font-size:14px}
+.quote cite span{display:block;font-weight:500;color:var(--muted)}
+.quote .mark{position:absolute;top:-28px;left:34px;font-family:"Fraunces",serif;font-size:110px;line-height:1;color:var(--clay)}
+
+/* CTA */
+.cta{padding:0 0 120px}
+.cta-box{background:var(--forest);border-radius:32px;padding:70px 64px;display:grid;grid-template-columns:1.4fr 1fr;gap:40px;align-items:center;position:relative;overflow:hidden;color:var(--sand)}
+.cta-box::before{content:"";position:absolute;right:-120px;top:-120px;width:380px;height:380px;border-radius:50%;border:1.5px solid rgba(233,220,196,.18)}
+.cta-box::after{content:"";position:absolute;right:-40px;top:-40px;width:220px;height:220px;border-radius:50%;background:var(--clay);opacity:.9}
+.cta-box h2{color:#fff}
+.cta-box p{margin:16px 0 0;max-width:460px;opacity:.85}
+.cta-actions{display:flex;flex-direction:column;gap:12px;align-items:flex-start;position:relative;z-index:1}
+.cta-actions .btn-line{border-color:var(--sand);color:var(--sand)}
+.cta-actions .btn-line:hover{background:var(--sand);color:var(--forest)}
+.cta-actions .btn-solid{background:var(--sand);color:var(--forest)}
+.cta-actions .btn-solid:hover{background:#fff}
+
+footer{border-top:1px solid var(--line);padding:50px 0 40px}
+.foot{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:40px}
+.foot h4{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:0 0 14px}
+.foot ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:15px}
+.foot a{text-decoration:none}
+.foot a:hover{color:var(--clay)}
+.foot p{color:var(--muted);font-size:15px;margin:14px 0 0;max-width:300px}
+.copy{margin-top:46px;padding-top:22px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+
+/* scroll reveal */
+.reveal{opacity:0;transform:translateY(30px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+
+/* mobile menu */
+.menu-btn{display:none;background:none;border:1.5px solid var(--forest);border-radius:12px;width:44px;height:44px;cursor:pointer;color:var(--forest)}
+.menu-btn svg{width:20px;height:20px}
+
+@media (max-width:1020px){
+  .gallery{grid-auto-rows:120px}
+  .hero-grid{grid-template-columns:1fr;gap:40px}
+  .hero-art{height:520px}
+  .sec-head{grid-template-columns:1fr}
+  .sec-head > p{justify-self:start}
+  .bento{grid-template-columns:repeat(2,1fr)}
+  .split{grid-template-columns:1fr;gap:50px}
+  .cta-box{grid-template-columns:1fr;padding:50px 36px}
+  .foot{grid-template-columns:1fr 1fr}
+}
+@media (max-width:860px){
+  .nav-links{display:none}
+  .nav-links.open{display:flex;flex-direction:column;position:absolute;top:78px;left:0;right:0;background:var(--paper);padding:20px 28px 26px;gap:16px;border-bottom:1px solid var(--line)}
+  .menu-btn{display:grid;place-items:center}
+  .rooms-grid{grid-template-columns:1fr}
+  .room:nth-child(n){grid-column:auto}
+  .room-img{height:240px}
+}
+@media (max-width:600px){
+  .wrap{padding:0 18px}
+  .nav{height:68px}
+  .nav-links.open{top:68px}
+  .brand-name small{display:none}
+  .nav-cta .btn{padding:9px 14px;font-size:13px}
+  .nav-cta .btn-solid{display:none}
+  .hero{padding:24px 0 70px}
+  .hero-art{height:400px}
+  .hero-badge{right:0;bottom:20px;max-width:210px}
+  .stats{grid-template-columns:repeat(3,1fr);gap:16px}
+  .stat b{font-size:30px}
+  section{padding:84px 0}
+  .bento{grid-template-columns:1fr;grid-auto-rows:190px}
+  .t-big,.t-wide,.t-tall{grid-column:auto;grid-row:auto}
+  .t-big{grid-row:span 2}
+  .gallery{grid-template-columns:repeat(2,1fr);grid-auto-rows:130px}
+  .gallery button{grid-area:auto !important}
+  .gallery button:first-child{grid-column:span 2 !important;grid-row:span 2 !important}
+  .room-body{padding:22px}
+  .room h3{font-size:26px}
+  .quote{padding:34px 26px}
+  .quote p{font-size:22px}
+  .foot{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important}
+  .load,.reveal{opacity:1;transform:none}
+  html{scroll-behavior:auto}
+}
 </style>
 </head>
 <body>
 
-<!-- LOGIN -->
-<div class="card" id="loginPage">
-<h2>Hostel Management<br>System</h2>
-<p style="text-align:center">Login</p>
-<select id="role">
-<option value="student">Student</option>
-<option value="warden">Warden</option>
-<option value="admin">Admin</option>
-</select>
-<input id="loginEmail" placeholder="Email / Username">
-<input id="loginPass" type="password" placeholder="Password">
-<button onclick="doLogin()">Login</button>
-<p class="link" onclick="showRegister()">New Student? Register Here</p>
-<div class="box">
-<b>Demo Login:</b><br>
-Student: s1 / 123 (old demo)<br>
-Warden: warden / warden<br>
-Admin: admin / admin<br>
-<small>New Student ko Email se Register karna hai - Firebase me save hoga</small>
+<header id="top">
+  <div class="wrap nav">
+    <a class="brand" href="/" aria-label="Kadamb Residency home">
+      <span class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V11"/><path d="M12 11c0-4 3-7 7-7 0 4-3 7-7 7z"/><path d="M12 14c0-3.3-2.7-6-6-6 0 3.3 2.7 6 6 6z"/></svg>
+      </span>
+      <span class="brand-name">Kadamb Residency<small>Student Hostel</small></span>
+    </a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#rooms">Rooms</a></li>
+      <li><a href="#facilities">Facilities</a></li>
+      <li><a href="#gallery">Photos</a></li>
+      <li><a href="#life">Hostel Life</a></li>
+    </ul>
+    <div class="nav-cta">
+      <a class="btn btn-line" href="login.html">Login</a>
+      <a class="btn btn-solid" href="login.html#register">Register</a>
+      <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="eyebrow load d1">Student hostel &middot; Admissions open for 2027&ndash;28</p>
+      <h1 class="load d2">A calm place to <em>live, study</em> &amp; belong.</h1>
+      <p class="hero-lede load d3">Kadamb Residency gives students safe, well-kept rooms, home-style meals four times a day and quiet corners to study. It sits a short walk from campus, with a warden on duty round the clock.</p>
+      <div class="hero-actions load d4">
+        <a class="btn btn-solid" href="login.html#register">Register as a student
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <a class="btn btn-line" href="#rooms">See rooms</a>
+      </div>
+      <div class="stats load d5">
+        <div class="stat"><b>312</b><span>beds across 4 blocks</span></div>
+        <div class="stat"><b>24&times;7</b><span>warden &amp; security</span></div>
+        <div class="stat"><b>6 min</b><span>walk to campus gate</span></div>
+      </div>
+    </div>
+
+    <div class="hero-art load d3">
+      <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+        <defs><path id="circ" d="M60,60 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0"/></defs>
+        <text font-family="Manrope" font-size="10.5" font-weight="700" letter-spacing="3.2" fill="#c2643c"><textPath href="#circ">HOME AWAY FROM HOME &middot; KADAMB &middot; </textPath></text>
+      </svg>
+      <div class="hero-main"><img src="images/hero-building.jpg" alt="Red-brick Kadamb Residency building with a green front lawn" fetchpriority="high"></div>
+      <div class="hero-small"><img src="images/room-single.jpg" alt="Single room with a made bed and a bedside lamp"></div>
+      <div class="hero-badge">
+        <span class="dot"></span>
+        <div><b>Rooms available</b><span>Twin and single rooms open for the new session</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track">
+    <span>High-speed Wi-Fi</span><span>Home-style mess</span><span>Silent study hall</span><span>Fitness room</span><span>Laundry service</span><span>CCTV &amp; biometric entry</span><span>Power backup</span><span>Doctor on call</span>
+    <span>High-speed Wi-Fi</span><span>Home-style mess</span><span>Silent study hall</span><span>Fitness room</span><span>Laundry service</span><span>CCTV &amp; biometric entry</span><span>Power backup</span><span>Doctor on call</span>
+  </div>
 </div>
-<p id="loginMsg" style="color:red;text-align:center"></p>
+
+<!-- ROOMS -->
+<section id="rooms">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div>
+        <p class="eyebrow">Rooms</p>
+        <h2>Four ways to <em>settle in</em></h2>
+      </div>
+      <p>Every room comes furnished with a bed, mattress, study table, chair and a personal cupboard. Fees are monthly and include meals, Wi-Fi and housekeeping.</p>
+    </div>
+
+    <div class="rooms-grid">
+      <article class="room reveal">
+        <div class="room-img"><img src="images/room-twin.jpg" alt="Bright twin-sharing room" loading="lazy"><span class="tag hot">Most chosen</span></div>
+        <div class="room-body">
+          <div class="room-top"><h3>Twin Sharing</h3><span class="price">&#8377;8,400 <small>/ month</small></span></div>
+          <p class="room-meta">2 students &middot; 168 sq ft &middot; attached bathroom</p>
+          <ul class="chips"><li>Large window</li><li>Two study desks</li><li>Ceiling fan + cooler</li><li>Shoe rack</li></ul>
+        </div>
+      </article>
+
+      <article class="room reveal">
+        <div class="room-img"><img src="images/room-single.jpg" alt="Single room with a bed and side table" loading="lazy"><span class="tag">Private</span></div>
+        <div class="room-body">
+          <div class="room-top"><h3>Single Room</h3><span class="price">&#8377;11,250 <small>/ month</small></span></div>
+          <p class="room-meta">1 student &middot; 112 sq ft &middot; shared bath on floor</p>
+          <ul class="chips"><li>Quiet wing</li><li>Bookshelf</li><li>Reading lamp</li></ul>
+        </div>
+      </article>
+
+      <article class="room reveal">
+        <div class="room-img"><img src="images/room-dorm.jpg" alt="Dormitory with bunk beds and fresh linen" loading="lazy"><span class="tag">Budget</span></div>
+        <div class="room-body">
+          <div class="room-top"><h3>Dormitory</h3><span class="price">&#8377;5,850 <small>/ month</small></span></div>
+          <p class="room-meta">4 students &middot; bunk beds &middot; lockers</p>
+          <ul class="chips"><li>Personal locker</li><li>Charging points per bed</li><li>Linen weekly</li></ul>
+        </div>
+      </article>
+
+      <article class="room reveal">
+        <div class="room-img"><img src="images/room-premium.jpg" alt="Premium air-conditioned room with a double bed" loading="lazy"><span class="tag">Air-conditioned</span></div>
+        <div class="room-body">
+          <div class="room-top"><h3>Premium AC</h3><span class="price">&#8377;14,700 <small>/ month</small></span></div>
+          <p class="room-meta">1&ndash;2 students &middot; 190 sq ft &middot; attached bathroom</p>
+          <ul class="chips"><li>Split AC</li><li>Mini fridge</li><li>Geyser</li><li>Wardrobe with mirror</li></ul>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- FACILITIES -->
+<section id="facilities" class="facilities">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div>
+        <p class="eyebrow">Facilities</p>
+        <h2>Everything you need, <em>under one roof</em></h2>
+      </div>
+      <p>The basics are covered so you can focus on classes, exams and friends: food, safety, clean clothes and a fast connection.</p>
+    </div>
+
+    <div class="bento">
+      <div class="tile photo t-big reveal">
+        <img src="images/fac-study.jpg" alt="Study hall with long wooden tables" loading="lazy">
+        <h3>Study hall &amp; library</h3>
+        <p>Open 6 am to 1 am, with reference books, plug points at every seat and a strict silence rule.</p>
+      </div>
+      <div class="tile icon reveal">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.5a15 15 0 0 1 20 0"/><path d="M5 12a10 10 0 0 1 14 0"/><path d="M8.5 15.5a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1"/></svg></span>
+        <div><h3>Wi-Fi in every room</h3><p>100 Mbps fibre with backup line</p></div>
+      </div>
+      <div class="tile dark reveal">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>
+        <div><h3>24&times;7 security</h3><p>CCTV, biometric entry and a resident warden</p></div>
+      </div>
+      <div class="tile photo t-wide reveal">
+        <img src="images/fac-kitchen.jpg" alt="Clean hostel kitchen with fresh vegetables" loading="lazy">
+        <h3>Home-style mess</h3>
+        <p>Breakfast, lunch, evening snacks and dinner, with a new menu every week.</p>
+      </div>
+      <div class="tile photo t-tall reveal">
+        <img src="images/fac-gym.jpg" alt="Fitness room with dumbbells and machines" loading="lazy">
+        <h3>Fitness room</h3>
+        <p>Weights, treadmill and yoga mats.</p>
+      </div>
+      <div class="tile photo t-wide reveal">
+        <img src="images/fac-lounge.jpg" alt="Common lounge with a sofa and plants" loading="lazy">
+        <h3>Common lounge</h3>
+        <p>TV, board games and weekend movie nights.</p>
+      </div>
+      <div class="tile icon reveal">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/><circle cx="12" cy="13" r="4.5"/><path d="M7.5 6h.01M10.5 6h.01"/></svg></span>
+        <div><h3>Laundry</h3><p>Washers on every floor, ironing on request</p></div>
+      </div>
+      <div class="tile dark t-wide reveal">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v10M7 12h10"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg></span>
+        <div><h3>Doctor on call &amp; first aid</h3><p>A visiting doctor twice a week, with a tie-up with a nearby hospital for emergencies.</p></div>
+      </div>
+      <div class="tile icon reveal">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span>
+        <div><h3>Power backup</h3><p>Generator for rooms, lights and Wi-Fi</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div>
+        <p class="eyebrow">Photos</p>
+        <h2>Take a look <em>around</em></h2>
+      </div>
+      <p>Click any photo to see it larger.</p>
+    </div>
+    <div class="gallery reveal">
+      <button class="g1" data-cap="The main building and front lawn"><img src="images/hero-building.jpg" alt="Main hostel building and front lawn" loading="lazy"></button>
+      <button class="g2" data-cap="Silent study hall"><img src="images/fac-study.jpg" alt="Study hall" loading="lazy"></button>
+      <button class="g3" data-cap="Twin sharing room"><img src="images/room-twin.jpg" alt="Twin sharing room" loading="lazy"></button>
+      <button class="g4" data-cap="Dormitory bunks"><img src="images/room-dorm.jpg" alt="Dormitory bunks" loading="lazy"></button>
+      <button class="g4b" data-cap="Mess kitchen"><img src="images/fac-kitchen.jpg" alt="Mess kitchen" loading="lazy"></button>
+      <button class="g5" data-cap="Premium AC room"><img src="images/room-premium.jpg" alt="Premium AC room" loading="lazy"></button>
+      <button class="g6" data-cap="Common lounge"><img src="images/fac-lounge.jpg" alt="Common lounge" loading="lazy"></button>
+      <button class="g7" data-cap="Fitness room"><img src="images/fac-gym.jpg" alt="Fitness room" loading="lazy"></button>
+    </div>
+  </div>
+</section>
+
+<!-- LIFE -->
+<section id="life" style="padding-top:20px">
+  <div class="wrap split">
+    <div class="reveal">
+      <p class="eyebrow">A day at Kadamb</p>
+      <h2 style="margin-bottom:40px">Simple routine, <em>no surprises</em></h2>
+      <ol class="timeline">
+        <li><b>7:00 &ndash; 9:30 am</b><span>Breakfast in the mess: poha, parathas, eggs or cornflakes</span></li>
+        <li><b>12:30 &ndash; 2:30 pm</b><span>Lunch with dal, two sabzis, rice, roti and curd</span></li>
+        <li><b>5:00 pm</b><span>Tea and evening snacks in the lounge</span></li>
+        <li><b>8:00 &ndash; 10:00 pm</b><span>Dinner, then a Sunday special every week</span></li>
+        <li><b>10:30 pm</b><span>Gate closes. Late entry is recorded with the warden.</span></li>
+      </ol>
+    </div>
+    <div class="reveal" style="padding-top:40px">
+      <div class="quote">
+        <span class="mark" aria-hidden="true">&ldquo;</span>
+        <p>Good to know before you move in</p>
+        <ul class="rules">
+          <li>Bring a college ID and two passport photos for registration.</li>
+          <li>Parents and guardians can visit daily, 10 am &ndash; 7 pm.</li>
+          <li>Room changes are allowed once a semester, if a bed is free.</li>
+          <li>Fees are paid monthly. Your status shows on your dashboard after login.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta">
+  <div class="wrap">
+    <div class="cta-box reveal">
+      <div>
+        <p class="eyebrow" style="color:var(--sand)">Join Kadamb</p>
+        <h2>Ready to move in?</h2>
+        <p>New students can register online in a couple of minutes. Already a resident? Log in to check your room, see your fee status and raise a complaint.</p>
+      </div>
+      <div class="cta-actions">
+        <a class="btn btn-solid" href="login.html#register">Register now
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <a class="btn btn-line" href="login.html">Login to your account</a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <a class="brand" href="/">
+          <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V11"/><path d="M12 11c0-4 3-7 7-7 0 4-3 7-7 7z"/><path d="M12 14c0-3.3-2.7-6-6-6 0 3.3 2.7 6 6 6z"/></svg></span>
+          <span class="brand-name">Kadamb Residency<small>Student Hostel</small></span>
+        </a>
+        <p>Safe, comfortable rooms for students, a short walk from campus.</p>
+      </div>
+      <div>
+        <h4>Explore</h4>
+        <ul><li><a href="#rooms">Rooms</a></li><li><a href="#facilities">Facilities</a></li><li><a href="#gallery">Photos</a></li><li><a href="#life">Hostel life</a></li></ul>
+      </div>
+      <div>
+        <h4>Account</h4>
+        <ul><li><a href="login.html">Student login</a></li><li><a href="login.html#register">New registration</a></li><li><a href="login.html">Warden / Admin login</a></li></ul>
+      </div>
+      <div>
+        <h4>Office hours</h4>
+        <ul><li>Mon &ndash; Sat: 9 am &ndash; 7 pm</li><li>Sunday: 10 am &ndash; 1 pm</li><li>Warden available 24&times;7</li></ul>
+      </div>
+    </div>
+    <div class="copy"><span>&copy; <span id="yr">2026</span> Kadamb Residency. All rights reserved.</span><a href="#top">Back to top &uarr;</a></div>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer">
+  <button class="lb-close" id="lbClose" aria-label="Close photo">&times;</button>
+  <figure style="margin:0"><img id="lbImg" src="" alt=""><figcaption id="lbCap"></figcaption></figure>
 </div>
 
-<!-- REGISTER -->
-<div class="card" id="registerPage" style="display:none">
-<h2>Student Register</h2>
-<input id="regName" placeholder="Full Name">
-<input id="regEmail" placeholder="Email - jaise anshika@gmail.com">
-<input id="regRoom" placeholder="Room No - jaise 101">
-<input id="regPass" type="password" placeholder="Password">
-<button class="green" onclick="doRegister()">Register</button>
-<p class="link" onclick="showLogin()">Already have account? Login</p>
-<p id="regMsg" style="color:green;text-align:center"></p>
-</div>
+<script>
+// sticky header shadow
+const header = document.querySelector('header');
+const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 10);
+window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
-<!-- DASHBOARD -->
-<div class="card" id="dashPage" style="display:none">
-<h2 id="dashTitle">Dashboard</h2>
-<div class="box" id="dashInfo"></div>
-<div class="box"><b>Room:</b> <span id="dashRoom"></span><br><b>Fees:</b> <span id="dashFees"></span></div>
-<div class="box"><b>Complaint:</b><br><input id="complaintText" placeholder="Apni complaint likho"><button onclick="sendComplaint()">Complaint Bhejo</button><p id="complaintMsg"></p></div>
-<button onclick="doLogout()" style="background:#e74c3c">Logout</button>
-</div>
+// mobile menu
+const menuBtn = document.getElementById('menuBtn'), navLinks = document.getElementById('navLinks');
+menuBtn.addEventListener('click', () => {
+  const open = navLinks.classList.toggle('open');
+  menuBtn.setAttribute('aria-expanded', open);
+});
+navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+  navLinks.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false');
+}));
 
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-import { getFirestore, doc, setDoc, getDoc, collection, addDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+// scroll reveal
+const io = new IntersectionObserver(entries => entries.forEach(e => {
+  if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+}), { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+document.querySelectorAll('.reveal').forEach((el, i) => {
+  el.style.transitionDelay = (i % 4) * 70 + 'ms';
+  io.observe(el);
+});
 
-const firebaseConfig = {
-  apiKey: "AIzaSyDkfsp196B9IxTUCeFUsJRVydYZ1kQ5YQI",
-  authDomain: "hostel-management-system-3827d.firebaseapp.com",
-  projectId: "hostel-management-system-3827d",
-  storageBucket: "hostel-management-system-3827d.firebasestorage.app",
-  messagingSenderId: "28405369171",
-  appId: "1:28405369171:web:437d951673a0919d87f9a6"
-};
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
+// gallery lightbox
+const lb = document.getElementById('lightbox'), lbImg = document.getElementById('lbImg'), lbCap = document.getElementById('lbCap');
+let lastFocus = null;
+document.querySelectorAll('.gallery button').forEach(btn => btn.addEventListener('click', () => {
+  const img = btn.querySelector('img');
+  lbImg.src = img.src; lbImg.alt = img.alt; lbCap.textContent = btn.dataset.cap || '';
+  lastFocus = btn; lb.classList.add('open'); document.getElementById('lbClose').focus();
+}));
+const closeLb = () => { lb.classList.remove('open'); if (lastFocus) lastFocus.focus(); };
+document.getElementById('lbClose').addEventListener('click', closeLb);
+lb.addEventListener('click', e => { if (e.target === lb) closeLb(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && lb.classList.contains('open')) closeLb(); });
 
-window.showRegister = function(){ document.getElementById('loginPage').style.display='none'; document.getElementById('registerPage').style.display='block'; }
-window.showLogin = function(){ document.getElementById('registerPage').style.display='none'; document.getElementById('loginPage').style.display='block'; }
-
-window.doRegister = async function(){
-  let name=document.getElementById('regName').value;
-  let email=document.getElementById('regEmail').value;
-  let room=document.getElementById('regRoom').value;
-  let pass=document.getElementById('regPass').value;
-  if(!name||!email||!pass){ alert("Sab bharo"); return; }
-  try{
-    let u = await createUserWithEmailAndPassword(auth, email, pass);
-    await setDoc(doc(db,"students",u.user.uid),{name:name,email:email,room:room,fees:"Pending",role:"student"});
-    document.getElementById('regMsg').innerText="Register ho gaya! Ab Login karo";
-    alert("Register Success! Ab Login karo");
-    showLogin();
-  }catch(e){ alert(e.message); }
-}
-
-window.doLogin = async function(){
-  let role=document.getElementById('role').value;
-  let email=document.getElementById('loginEmail').value;
-  let pass=document.getElementById('loginPass').value;
-  // Demo Admin / Warden - pehle se fix hai
-  if(role==="admin" && email==="admin" && pass==="admin"){ openDash("Admin Dashboard","Admin - Full Access","All Rooms","All Paid / Pending"); return; }
-  if(role==="warden" && email==="warden" && pass==="warden"){ openDash("Warden Dashboard","Warden - Students + Rooms","All Rooms","Check Pending"); return; }
-  if(role==="admin"||role==="warden"){ alert("Demo ke liye admin/admin ya warden/warden use karo"); return; }
-  // Student - Firebase se login
-  try{
-    let u = await signInWithEmailAndPassword(auth, email, pass);
-    let d = await getDoc(doc(db,"students",u.user.uid));
-    if(d.exists()){ let data=d.data(); openDash("Student Dashboard", "Welcome "+data.name, data.room, data.fees); }
-    else{ openDash("Student Dashboard","Welcome Student","-","Pending"); }
-  }catch(e){ document.getElementById('loginMsg').innerText="Login Fail: "+e.message; }
-}
-
-function openDash(title,info,room,fees){
-  document.getElementById('loginPage').style.display='none';
-  document.getElementById('registerPage').style.display='none';
-  document.getElementById('dashPage').style.display='block';
-  document.getElementById('dashTitle').innerText=title;
-  document.getElementById('dashInfo').innerText=info;
-  document.getElementById('dashRoom').innerText=room;
-  document.getElementById('dashFees').innerText=fees;
-}
-
-window.sendComplaint = async function(){
-  let t=document.getElementById('complaintText').value;
-  if(!t){ alert("Complaint likho"); return; }
-  try{ await addDoc(collection(db,"complaints"),{text:t, time:new Date().toString()}); document.getElementById('complaintMsg').innerText="Complaint bhej di gayi!"; }
-  catch(e){ alert(e.message); }
-}
-window.doLogout = async function(){ await signOut(auth); location.reload(); }
+document.getElementById('yr').textContent = new Date().getFullYear();
 </script>
 </body>
 </html>
