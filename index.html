@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hostel Management System</title>
+<style>
+body{font-family:Arial;background:#f0f2f5;margin:0}
+.card{background:#fff;max-width:420px;margin:30px auto;padding:25px;border-radius:15px;box-shadow:0 4px 15px #ccc}
+h2{text-align:center;color:#1a2e4d}
+input,select{width:100%;padding:12px;margin:8px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
+button{width:100%;padding:12px;background:#1a2e4d;color:#fff;border:none;border-radius:8px;font-size:16px;margin-top:10px}
+button.green{background:#27ae60}
+.link{text-align:center;color:blue;cursor:pointer;margin-top:12px}
+.box{background:#eef3f8;padding:12px;border-radius:10px;margin:10px 0}
+small{color:#666}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="card" id="loginPage">
+<h2>Hostel Management<br>System</h2>
+<p style="text-align:center">Login</p>
+<select id="role">
+<option value="student">Student</option>
+<option value="warden">Warden</option>
+<option value="admin">Admin</option>
+</select>
+<input id="loginEmail" placeholder="Email / Username">
+<input id="loginPass" type="password" placeholder="Password">
+<button onclick="doLogin()">Login</button>
+<p class="link" onclick="showRegister()">New Student? Register Here</p>
+<div class="box">
+<b>Demo Login:</b><br>
+Student: s1 / 123 (old demo)<br>
+Warden: warden / warden<br>
+Admin: admin / admin<br>
+<small>New Student ko Email se Register karna hai - Firebase me save hoga</small>
+</div>
+<p id="loginMsg" style="color:red;text-align:center"></p>
+</div>
+
+<!-- REGISTER -->
+<div class="card" id="registerPage" style="display:none">
+<h2>Student Register</h2>
+<input id="regName" placeholder="Full Name">
+<input id="regEmail" placeholder="Email - jaise anshika@gmail.com">
+<input id="regRoom" placeholder="Room No - jaise 101">
+<input id="regPass" type="password" placeholder="Password">
+<button class="green" onclick="doRegister()">Register</button>
+<p class="link" onclick="showLogin()">Already have account? Login</p>
+<p id="regMsg" style="color:green;text-align:center"></p>
+</div>
+
+<!-- DASHBOARD -->
+<div class="card" id="dashPage" style="display:none">
+<h2 id="dashTitle">Dashboard</h2>
+<div class="box" id="dashInfo"></div>
+<div class="box"><b>Room:</b> <span id="dashRoom"></span><br><b>Fees:</b> <span id="dashFees"></span></div>
+<div class="box"><b>Complaint:</b><br><input id="complaintText" placeholder="Apni complaint likho"><button onclick="sendComplaint()">Complaint Bhejo</button><p id="complaintMsg"></p></div>
+<button onclick="doLogout()" style="background:#e74c3c">Logout</button>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import { getFirestore, doc, setDoc, getDoc, collection, addDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDkfsp196B9IxTUCeFUsJRVydYZ1kQ5YQI",
+  authDomain: "hostel-management-system-3827d.firebaseapp.com",
+  projectId: "hostel-management-system-3827d",
+  storageBucket: "hostel-management-system-3827d.firebasestorage.app",
+  messagingSenderId: "28405369171",
+  appId: "1:28405369171:web:437d951673a0919d87f9a6"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+window.showRegister = function(){ document.getElementById('loginPage').style.display='none'; document.getElementById('registerPage').style.display='block'; }
+window.showLogin = function(){ document.getElementById('registerPage').style.display='none'; document.getElementById('loginPage').style.display='block'; }
+
+window.doRegister = async function(){
+  let name=document.getElementById('regName').value;
+  let email=document.getElementById('regEmail').value;
+  let room=document.getElementById('regRoom').value;
+  let pass=document.getElementById('regPass').value;
+  if(!name||!email||!pass){ alert("Sab bharo"); return; }
+  try{
+    let u = await createUserWithEmailAndPassword(auth, email, pass);
+    await setDoc(doc(db,"students",u.user.uid),{name:name,email:email,room:room,fees:"Pending",role:"student"});
+    document.getElementById('regMsg').innerText="Register ho gaya! Ab Login karo";
+    alert("Register Success! Ab Login karo");
+    showLogin();
+  }catch(e){ alert(e.message); }
+}
+
+window.doLogin = async function(){
+  let role=document.getElementById('role').value;
+  let email=document.getElementById('loginEmail').value;
+  let pass=document.getElementById('loginPass').value;
+  // Demo Admin / Warden - pehle se fix hai
+  if(role==="admin" && email==="admin" && pass==="admin"){ openDash("Admin Dashboard","Admin - Full Access","All Rooms","All Paid / Pending"); return; }
+  if(role==="warden" && email==="warden" && pass==="warden"){ openDash("Warden Dashboard","Warden - Students + Rooms","All Rooms","Check Pending"); return; }
+  if(role==="admin"||role==="warden"){ alert("Demo ke liye admin/admin ya warden/warden use karo"); return; }
+  // Student - Firebase se login
+  try{
+    let u = await signInWithEmailAndPassword(auth, email, pass);
+    let d = await getDoc(doc(db,"students",u.user.uid));
+    if(d.exists()){ let data=d.data(); openDash("Student Dashboard", "Welcome "+data.name, data.room, data.fees); }
+    else{ openDash("Student Dashboard","Welcome Student","-","Pending"); }
+  }catch(e){ document.getElementById('loginMsg').innerText="Login Fail: "+e.message; }
+}
+
+function openDash(title,info,room,fees){
+  document.getElementById('loginPage').style.display='none';
+  document.getElementById('registerPage').style.display='none';
+  document.getElementById('dashPage').style.display='block';
+  document.getElementById('dashTitle').innerText=title;
+  document.getElementById('dashInfo').innerText=info;
+  document.getElementById('dashRoom').innerText=room;
+  document.getElementById('dashFees').innerText=fees;
+}
+
+window.sendComplaint = async function(){
+  let t=document.getElementById('complaintText').value;
+  if(!t){ alert("Complaint likho"); return; }
+  try{ await addDoc(collection(db,"complaints"),{text:t, time:new Date().toString()}); document.getElementById('complaintMsg').innerText="Complaint bhej di gayi!"; }
+  catch(e){ alert(e.message); }
+}
+window.doLogout = async function(){ await signOut(auth); location.reload(); }
+</script>
+</body>
+</html>
